@@ -38,6 +38,9 @@ Entra a <https://console.firebase.google.com> → proyecto **gda-alabanzas**.
 - **Hoja de canción:** arriba solo tono, Acordes y el botón de ajustes (tamaño de letra, capo, escuchar). Abajo: Ensayar, Tocar en vivo y el menú **⋯** (agregar a cadena, editar, borrar).
 - **Escenario:** abajo solo ◀, Acordes, Desplazar, ajustes y ▶. El botón de ajustes abre tamaño de letra, capo, metrónomo y dos columnas. Al tocar la letra se cierra.
 
+## Novedades v29
+- Arreglado: con el modo proyector activado no se podían tocar las partes (Estrofa, Coro…) ni cambiar de canción en el En vivo. Ahora quien dirige siempre ve esos botones, y el proyector empieza apagado cada vez que se abre el En vivo.
+
 ## Novedades v28
 - Nuevo: si alguien cambia una canción mientras tú la editas, la app te avisa antes de guardar y te deja elegir: "Guardar mi versión" o "Cancelar" (para revisar primero).
 - Nuevo: aviso una hora antes de un culto o ensayo en el que estás asignado (mientras la app esté abierta en el celular o la computadora).

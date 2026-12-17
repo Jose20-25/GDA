@@ -62,7 +62,7 @@ function aviso(msg, accion) {
 const fallo = (e, msg) => { console.error(e); registrarError(e, msg || "guardar"); aviso(msg || "No se pudo guardar. Revisa tu conexión."); };
 
 // ---------- Registro de errores: lo que falla en el teléfono de alguien le llega al administrador ----------
-const VERSION_APP = "v28";
+const VERSION_APP = "v29";
 const erroresEnviados = new Set();
 function registrarError(e, donde = "") {
   try {
@@ -3010,7 +3010,7 @@ $("escVista").addEventListener("click", (e) => {
 });
 function pintarVistaBtn() { const v = vistaPorDefecto(); $("escVista").querySelectorAll("[data-vista]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vista === v)); }
 let fsEsc = leer("gda_fs_esc", 1);
-let proyector = leer("gda_proyector", false);
+let proyector = false; // solo dura mientras está abierto el En vivo
 let scrollVel = 0, scrollRaf = null, wake = null;
 const VELS = [0, 18, 32, 55, -1]; // -1 = según el BPM de la canción
 const VEL_TXT = ["Desplazar", "Lento", "Medio", "Rápido", "Según BPM"];
@@ -3018,7 +3018,7 @@ let capo = leer("gda_capo", 0);
 const textoCapo = () => (capo ? `Capo ${capo}` : "Capo");
 function cambiarCapo() { capo = (capo + 1) % 8; guardar("gda_capo", capo); if (!$("esc").hidden) pintarEscena(); if ($("dlgHoja").open) pintarHoja(); aviso(capo ? `Capo en el traste ${capo}: los acordes se ven como los tocas` : "Sin capo"); }
 $("escCapo").addEventListener("click", (e) => { e.stopPropagation(); cambiarCapo(); });
-$("escProy").addEventListener("click", () => { proyector = !proyector; guardar("gda_proyector", proyector); pintarEscena(); });
+$("escProy").addEventListener("click", () => { proyector = !proyector; pintarEscena(); });
 $("escMasAj").addEventListener("click", (e) => {
   e.stopPropagation();
   const abrir = $("escAjustes").hidden;
@@ -3052,6 +3052,7 @@ function cancionesDe(cadId) {
   return blq.filter((b) => b.t === "c" && porId(b.id)).map((b) => ({ c: porId(b.id), letra: (local ? b.letra : letraBloque(b, cadId)) ?? porId(b.id).letra, semis: semisBloque(b, k) }));
 }
 function abrirEscenario(cadId, idx = 0, siguiendo = false) {
+  proyector = false;
   const lista = cancionesDe(cadId);
   if (!lista.length) return aviso("La cadena no tiene canciones");
   escena = { cadId, idx: Math.min(idx, lista.length - 1), semis: {}, acordes: veAcordes() && leer("gda_acordes", true), siguiendo };
@@ -3075,6 +3076,7 @@ function pintarEscena() {
   $("escHoja").style.setProperty("--fs", proyector ? Math.min(2.4, fsEsc * 1.4) : fsEsc);
   $("escHoja").classList.toggle("sin-ac", !escena.acordes || !tieneAcordes(s.letra) || proyector);
   $("esc").classList.toggle("proy", proyector);
+  $("esc").classList.toggle("proy-limpio", proyector && !dirigiendo());
   $("escProy").setAttribute("aria-pressed", proyector);
   $("filaMaterial").hidden = !enlacesDe(s.c).length;
   const vBat = vistaPorDefecto() === "bateria"; pintarVistaBtn();

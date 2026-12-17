@@ -1388,7 +1388,7 @@ body.pedir main { max-width: 560px; margin: 0 auto; padding: 16px; }
 #dlgPreguntar #pregSi.peligro:hover { background: #8c1d18; }
 
 /* Modo proyector: solo la letra, grande y centrada, sin botones */
-#esc.proy .esc-tit, #esc.proy .transp, #esc.proy #escMas, #esc.proy #escChat, #esc.proy #escChips, #esc.proy #escSigue, #esc.proy .esc-pie { display: none !important; }
+#esc.proy .esc-tit, #esc.proy .transp, #esc.proy #escMas, #esc.proy #escChat, #esc.proy #escSigue, #esc.proy-limpio #escChips, #esc.proy-limpio .esc-pie { display: none !important; }
 #esc.proy .esc-bar { justify-content: space-between; }
 #esc.proy #escHoja { text-align: center; margin: 0 auto; max-width: 1100px; }
 #esc.proy #escCuerpo { padding-top: 4vh; }
