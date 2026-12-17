@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Pide una canción · Alabanza</title>
+  <meta name="theme-color" content="#1d2b53">
+  <link rel="icon" href="icon-192.png">
+  <link rel="preload" href="fuentes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () { try { var o = matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.tema = o ? "oscuro" : "claro"; document.documentElement.dataset.estilo = "clasico"; } catch (e) {} })();
+  </script>
+</head>
+<body class="invitado pedir">
+  <header class="top">
+    <div class="tt">
+      <p class="kicker">Ministerio de alabanza</p>
+      <h1>Pide una canción</h1>
+    </div>
+  </header>
+  <main>
+    <form id="formPedir" class="pedir-form" novalidate>
+      <p class="hint">¿Hay una canción que te gustaría cantar en el culto? Escríbela aquí y le llegará al equipo de alabanza.</p>
+      <label>Canción <input name="titulo" maxlength="100" required placeholder="Ej. Grande es tu fidelidad" autocomplete="off"></label>
+      <label>Artista o grupo <span class="opc">(opcional)</span> <input name="artista" maxlength="100" placeholder="Ej. Marcos Witt" autocomplete="off"></label>
+      <label>Enlace de YouTube <span class="opc">(opcional)</span> <input name="enlace" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/…"></label>
+      <label>Tu nombre <span class="opc">(opcional)</span> <input name="nombre" maxlength="60" autocomplete="given-name"></label>
+      <label>Algo más <span class="opc">(opcional)</span> <textarea name="comentario" rows="3" maxlength="300" placeholder="Ej. Para el culto de jóvenes"></textarea></label>
+      <p id="pedirError" class="error" role="alert" hidden></p>
+      <button type="submit" class="principal" id="pedirOk">Enviar pedido</button>
+    </form>
+    <section id="pedirGracias" class="pedir-gracias" hidden>
+      <h2>¡Gracias!</h2>
+      <p>Tu pedido le llegó al equipo de alabanza.</p>
+      <button type="button" id="pedirOtra" class="principal">Pedir otra canción</button>
+    </section>
+  </main>
+  <script type="module" src="pedir.js"></script>
+</body>
+</html>

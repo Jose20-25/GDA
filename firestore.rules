@@ -1,0 +1,151 @@
+rules_version = '2';
+// Reglas de seguridad para GDA · Ministerio de alabanza.
+// Pégalas en Firebase → Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conectado() { return request.auth != null; }
+    function yo() { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function existoYo() { return exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)); }
+    function activo() { return conectado() && existoYo() && yo().rol in ['director', 'musico', 'corista', 'miembro', 'multimedia']; }
+    function director() { return conectado() && existoYo() && yo().rol == 'director'; }
+
+    // Datos del ministerio. El primero en entrar lo crea y queda como dueño.
+    match /config/ministerio {
+      allow read: if conectado();
+      allow create: if conectado() && request.resource.data.dueno == request.auth.uid;
+      allow update: if director() && request.resource.data.dueno == resource.data.dueno;
+      allow delete: if false;
+    }
+
+    // Personas del equipo
+    match /usuarios/{uid} {
+      allow read: if activo() || (conectado() && request.auth.uid == uid);
+      // El administrador crea usuarios con cualquier rol
+      allow create: if director() || (conectado() && request.auth.uid == uid && (
+        request.resource.data.rol == 'pendiente' ||
+        // Arranque: el dueño del ministerio se crea como director en el mismo paso que crea el ministerio
+        (request.resource.data.rol == 'director'
+          && !exists(/databases/$(database)/documents/config/ministerio)
+          && getAfter(/databases/$(database)/documents/config/ministerio).data.dueno == request.auth.uid)
+      ));
+      // Cada quien edita su nombre e instrumentos; solo el administrador cambia roles
+      allow update: if director() || (conectado() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'instrumentos', 'foto', 'estilo', 'noDisponible', 'cumple', 'tonos']));
+      allow delete: if director();
+    }
+
+    // Repertorio y cadenas: músicos y coristas leen; el administrador edita
+    match /canciones/{id} {
+      allow read: if activo();
+      allow write: if director();
+    }
+    // Letras con acordes: solo músicos y administradores (coristas y multimedia no las reciben)
+    match /acordes/{id} {
+      allow read: if activo() && !(yo().rol in ['corista', 'multimedia']);
+      allow write: if director();
+    }
+    match /cadenas/{id} {
+      allow read: if activo();
+      allow write: if director();
+    }
+
+    // Agenda: el administrador la arma; cada quien solo responde por sí mismo.
+    // También cada quien puede pedir que lo cubran (cambios.{suUid}) u ofrecerse a cubrir (ofertas.{suUid});
+    // el cambio lo aprueba el administrador.
+    match /eventos/{id} {
+      allow read: if activo();
+      allow create, delete: if director();
+      allow update: if director() || (activo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respuestas', 'cambios', 'ofertas'])
+        && soloMio(request.resource.data.get('respuestas', {}), resource.data.get('respuestas', {}))
+        && soloMio(request.resource.data.get('cambios', {}), resource.data.get('cambios', {}))
+        && soloMio(request.resource.data.get('ofertas', {}), resource.data.get('ofertas', {})));
+    }
+    function soloMio(nuevo, antes) { return nuevo.diff(antes).affectedKeys().hasOnly([request.auth.uid]); }
+
+    // Papelera: lo borrado se guarda 30 días (solo el administrador)
+    match /papelera/{id} {
+      allow read, write: if director();
+    }
+
+    // Errores de la app: cualquiera del equipo los reporta; solo el administrador los lee
+    match /errores/{id} {
+      allow create: if conectado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 500
+        && request.resource.data.get('pila', '').size() <= 1500
+        && request.resource.data.keys().hasOnly(['msg', 'donde', 'pila', 'uid', 'nombre', 'aparato', 'version', 'fecha', 'creado']);
+      allow read, delete: if director();
+    }
+
+    // Cadenas compartidas con invitados: se abren solo con el enlace (no se pueden listar)
+    match /publicas/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if director();
+    }
+
+    // Canciones pedidas por la congregación desde pedir.html (sin cuenta): solo con el enlace vigente.
+    // Solo el administrador las lee y las borra.
+    match /peticiones/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['token', 'titulo', 'artista', 'nombre', 'enlace', 'comentario', 'creado'])
+        && request.resource.data.token is string
+        && request.resource.data.token == get(/databases/$(database)/documents/config/ministerio).data.get('pedidos', {}).get('token', '-')
+        && get(/databases/$(database)/documents/config/ministerio).data.get('pedidos', {}).get('activo', false) == true
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 100
+        && request.resource.data.get('artista', '') is string && request.resource.data.get('artista', '').size() <= 100
+        && request.resource.data.get('nombre', '') is string && request.resource.data.get('nombre', '').size() <= 60
+        && request.resource.data.get('enlace', '') is string && request.resource.data.get('enlace', '').size() <= 300
+        && request.resource.data.get('comentario', '') is string && request.resource.data.get('comentario', '').size() <= 300
+        && request.resource.data.creado == request.time;
+      allow read, update, delete: if director();
+    }
+
+    // Usuario → cuenta actual, para entrar después de que el administrador dio una contraseña nueva.
+    // Se consulta antes de iniciar sesión (solo de uno en uno; no se pueden listar)
+    match /accesos/{usuario} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if director();
+    }
+
+    // Notas personales por canción: cada quien ve y escribe solo las suyas
+    match /notas/{uid} {
+      allow read, write: if activo() && request.auth.uid == uid;
+    }
+
+    // Historial de lo que se tocó en cada En vivo
+    match /historial/{id} {
+      allow read: if activo();
+      allow write: if director();
+    }
+
+    // En vivo: todos lo siguen; solo los administradores lo dirigen
+    match /salas/{codigo} {
+      allow read: if activo();
+      allow create, delete: if director();
+      // El director, o un ayudante que él eligió, pueden pasar canciones y partes (pero no terminar ni cambiar permisos)
+      allow update: if director() || (activo()
+        && request.auth.uid in resource.data.get('ayudantes', [])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['idx', 'parteIdx', 'cancion', 'parte', 'texto', 'siguiente', 'aviso', 'lista', 'actualizado', 'por', 'porNombre', 'tocadas'])
+        // El ayudante solo puede agregar canciones a la lista, nunca quitarlas
+        && request.resource.data.lista.size() >= resource.data.lista.size());
+
+      // Quién está conectado: cada quien marca solo su propia presencia
+      match /presentes/{uid} {
+        allow read: if activo();
+        allow write: if activo() && request.auth.uid == uid;
+      }
+
+      // Chat del En vivo: cada quien escribe con su nombre; el director puede borrar
+      match /chat/{id} {
+        allow read: if activo();
+        allow create: if activo() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nombre == yo().nombre
+          && request.resource.data.texto is string && request.resource.data.texto.size() <= 300;
+        allow delete: if director() || (activo() && resource.data.uid == request.auth.uid);
+      }
+    }
+  }
+}

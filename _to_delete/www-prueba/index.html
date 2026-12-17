@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GDA · Ministerio de alabanza</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1d2b53">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GDA">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fuentes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () { try { var t = JSON.parse(localStorage.getItem("gda_tema")) || "auto"; var o = t === "oscuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); var e = JSON.parse(localStorage.getItem("gda_estilo")) || "clasico"; document.documentElement.dataset.estilo = e; if (e === "escenario") o = true; document.documentElement.dataset.tema = o ? "oscuro" : "claro"; } catch (e) {} })();
+  </script>
+</head>
+<body class="cargando">
+
+  <!-- Pantalla de carga / acceso -->
+  <section id="entrada" class="entrada">
+    <div class="entrada-in">
+      <img src="icon-192.png" alt="" class="logo" id="entLogo" width="72" height="72">
+      <p class="min-nombre" id="entMinisterio">Generación de Adoradores</p>
+      <h1>Canciones, cadenas y ensayos del ministerio en un solo lugar</h1>
+
+      <div id="entCargando" class="ent-bloque"><p class="hint claro">Cargando…</p></div>
+
+      <div id="entLogin" class="ent-bloque" hidden>
+
+        <form id="formCorreo">
+          <label>Usuario o correo <input name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label>Contraseña <input name="clave" type="password" autocomplete="current-password" minlength="6" required></label>
+          <button type="submit" class="principal" id="btnCorreo">Entrar</button>
+          <div class="fila-links">
+            <button type="button" class="link" id="btnOlvide">Olvidé mi contraseña</button>
+          </div>
+        </form>
+        <p class="o-sep">o</p>
+        <button id="btnGoogle" class="btn-google">Entrar con Google</button>
+      </div>
+
+      <div id="entSetup" class="ent-bloque" hidden>
+        <p class="claro">Eres la primera persona en entrar. Configura el ministerio: quedarás como administrador y podrás crear los usuarios del equipo.</p>
+        <form id="formSetup">
+          <label>Nombre del ministerio <input name="ministerio" maxlength="60" required value="Generación de Adoradores"></label>
+          <label>Tu nombre <input name="nombre" maxlength="40" required></label>
+          <button type="submit" class="principal">Crear ministerio</button>
+        </form>
+      </div>
+
+      <div id="entPendiente" class="ent-bloque" hidden>
+        <p class="claro"><strong id="pendNombre"></strong>, ya pediste entrar al ministerio. Cuando el administrador te dé acceso, esta pantalla se abrirá sola.</p>
+        <label class="claro">Mientras tanto, ¿qué haces en el ministerio?</label>
+        <div id="pendInstr" class="instr-sel"></div>
+        <button id="btnSalirPend" class="link claro">Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <header class="top">
+    <div class="tt">
+      <p class="kicker"><img id="hdrLogo" class="hdr-logo" alt="" hidden><span id="hdrMinisterio">Generación de Adoradores</span></p>
+      <h1 id="hdrTitulo">Inicio</h1>
+    </div>
+    <div class="hbtns">
+      <span id="offline" class="offline" hidden>Sin conexión</span>
+      <button id="btnVivo" class="vivo-btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg>En vivo</button>
+      <button id="btnPerfil" class="avatar-btn" aria-label="Mi perfil y ajustes"></button>
+    </div>
+  </header>
+
+  <button id="bandaVivo" class="banda-vivo" hidden></button>
+
+  <nav class="barra" aria-label="Secciones">
+    <button data-ver="inicio" class="activo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Inicio</button>
+    <button data-ver="canciones"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Canciones</button>
+    <button data-ver="cadenas"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/></svg></span>Cadenas</button>
+    <button data-ver="agenda"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17.5h2"/></svg></span>Agenda</button>
+    <button data-ver="equipo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M21.5 20c-.3-2.6-1.6-4.2-3.6-5"/></svg></span>Equipo<b id="pendCuenta"></b></button>
+  </nav>
+
+  <main>
+    <section id="inicio" class="panel activo"></section>
+
+    <section id="canciones" class="panel">
+      <div class="tools">
+        <input id="buscar" type="search" placeholder="Buscar por título, artista o letra">
+        <div class="tools-acc">
+          <button id="btnNuevaCancion" class="principal solo-dir">Agregar canción</button>
+          <details class="menu-mas">
+            <summary aria-label="Más opciones de canciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span class="menu-txt">Más</span><b id="pedidasN" class="badge" hidden></b></summary>
+            <div class="menu-pop" role="menu">
+              <button id="btnYoutube" class="solo-dir" role="menuitem">Agregar desde YouTube</button>
+              <button id="btnPegar" class="solo-dir" role="menuitem">Pegar de una página</button>
+              <button id="btnImportar" class="solo-dir" role="menuitem">Importar PDF o TXT</button>
+              <button id="btnPedidas" class="solo-dir" role="menuitem">Canciones pedidas</button>
+              <button id="btnCancionero" role="menuitem">Cancionero PDF</button>
+            </div>
+          </details>
+        </div>
+        <input id="archivoImportar" type="file" accept=".pdf,.txt,application/pdf,text/plain" multiple hidden>
+      </div>
+      <div class="chips-fila"><div class="chips" id="chips"></div>
+        <select id="orden" aria-label="Ordenar canciones"><option value="az">A–Z</option><option value="mas">Más tocadas</option><option value="antes">Hace más tiempo</option></select></div>
+      <div id="lista" class="lista"></div>
+    </section>
+
+    <section id="cadenas" class="panel"></section>
+
+    <section id="agenda" class="panel"></section>
+
+    <section id="equipo" class="panel"></section>
+  </main>
+
+  <!-- Hoja de canción -->
+  <dialog id="dlgHoja" class="hoja-dlg">
+    <div class="hoja-top">
+      <button class="cerrar ib" data-cerrar aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="hoja-tit"><h2 id="hojaTitulo"></h2><p id="hojaMeta" class="meta"></p></div>
+    </div>
+    <div class="hoja-ctl">
+      <div class="transp solo-acordes" role="group" aria-label="Tono">
+        <button data-tr="-1" aria-label="Bajar medio tono">−</button>
+        <span id="hojaTono" class="tono-act"></span>
+        <button data-tr="1" aria-label="Subir medio tono">+</button>
+      </div>
+      <button id="hojaAcordes" class="tog solo-acordes" aria-pressed="true">Acordes</button>
+      <button id="hojaMasAj" class="ib" aria-expanded="false" aria-label="Más ajustes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div>
+    <div id="hojaAjustes" class="hoja-ajustes" hidden>
+      <span class="pa-grupo"><button data-fs="-1" aria-label="Letra más pequeña">A−</button><button data-fs="1" aria-label="Letra más grande">A+</button></span>
+      <button id="hojaCapo" class="solo-acordes" aria-label="Capo de la guitarra">Capo</button>
+      <button id="hojaNota">Mi nota</button>
+      <button id="hojaMiTono">Mi tono</button>
+      <button id="hojaPad" class="pad-btn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg>Pad</button>
+      <button id="hojaMaterial" hidden>Material de ensayo</button>
+    </div>
+    <nav id="hojaChips" class="chips-partes" aria-label="Partes de la canción"></nav>
+    <div id="hojaCuerpo" class="hoja"></div>
+    <div class="hoja-pie">
+      <button id="hojaEnsayar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Ensayar</button>
+      <button id="hojaSala" class="vivo-mini"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg>Tocar en vivo</button>
+      <span class="esp"></span>
+      <div class="menu-mas solo-dir">
+        <button id="hojaMenu" class="ib" aria-haspopup="true" aria-expanded="false" aria-label="Más opciones"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        <div id="hojaMenuLista" class="menu-lista" role="menu" hidden>
+          <button id="hojaACadena" role="menuitem">Agregar a una cadena</button>
+          <button id="hojaEditar" role="menuitem">Editar canción</button>
+          <button id="hojaSeparar" role="menuitem">Separar en varias canciones</button>
+          <button id="hojaBorrar" role="menuitem" class="peligro">Borrar canción</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Editor de canción -->
+  <dialog id="dlgCancion">
+    <form id="formCancion" method="dialog">
+      <h2 id="dlgCancionTit">Agregar canción</h2>
+      <label>Título <input name="titulo" required maxlength="80"></label>
+      <label>Artista o autor <input name="artista" maxlength="60" placeholder="Opcional"></label>
+      <div class="col3">
+        <label>Sección <select name="seccion" required></select></label>
+        <label>Tono <select name="tono"></select></label>
+        <label>BPM <input name="bpm" type="number" min="30" max="260" inputmode="numeric" placeholder="—"></label>
+      </div>
+      <div class="ed-cab">
+        <span class="lbl">Letra y acordes</span>
+        <div class="segm chico" role="tablist" aria-label="Forma de editar">
+          <button type="button" role="tab" data-modo="texto" aria-selected="true">Escribir</button>
+          <button type="button" role="tab" data-modo="visual" aria-selected="false">Poner acordes</button>
+        </div>
+      </div>
+      <div class="ed-partes" aria-label="Agregar una parte">
+        <span>Agregar parte:</span>
+        <button type="button" data-ins="INTRO" style="--pc:#b57be6">Intro</button>
+        <button type="button" data-ins="VERSO" style="--pc:#5aa9ff">Verso</button>
+        <button type="button" data-ins="PRE-CORO" style="--pc:#38c3b0">Pre-coro</button>
+        <button type="button" data-ins="CORO" style="--pc:#f0645a">Coro</button>
+        <button type="button" data-ins="PUENTE" style="--pc:#f08a24">Puente</button>
+        <button type="button" data-ins="INSTRUMENTAL" style="--pc:#9d86e9">Instrumental</button>
+        <button type="button" data-ins="FINAL" style="--pc:#5cc98a">Final</button>
+      </div>
+      <textarea name="letra" rows="14" required spellcheck="false" class="mono" aria-label="Letra con acordes" placeholder="Pega aquí la letra. Luego usa “Agregar parte” para marcar el coro, los versos…&#10;&#10;CORO:&#10;Cristo vive en mi corazón"></textarea>
+      <div id="edVisual" class="ed-visual" hidden></div>
+      <p class="ayuda" id="edAyuda">Pega la letra y marca cada parte con los botones de arriba. Luego, en <b>Poner acordes</b>, toca la sílaba donde cae cada acorde. También puedes escribir los acordes en una línea sobre la letra o entre corchetes: <code>Cris[G]to</code>.</p>
+      <div id="vistaPrevia" class="hoja mini" aria-live="polite"></div>
+      <div class="ed-material">
+        <span class="lbl">Material de ensayo (video original, tutorial, pista sin voz…)</span>
+        <div id="edEnlaces" class="ed-enlaces"></div>
+        <button type="button" id="btnAddEnlace" class="chico">Agregar enlace</button>
+        <input name="youtube" type="hidden">
+      </div>
+      <label>Duración aproximada en minutos <input name="duracion" type="number" min="0" max="60" step="0.5" inputmode="decimal" placeholder="Ej. 5"></label>
+      <label>Notas para los músicos <textarea name="notas" rows="2" maxlength="500" placeholder="Ej. Entra solo piano, la batería en el coro"></textarea></label>
+      <div class="fila">
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Guardar canción</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Importar canciones desde PDF o TXT -->
+  <dialog id="dlgImportar" class="alto">
+    <div class="elegir-top">
+      <h2>Importar canciones</h2>
+      <button data-cerrar class="suave">Cancelar</button>
+    </div>
+    <p id="impEstado" class="hint" aria-live="polite"></p>
+    <div id="impHerram" class="imp-herram" hidden>
+      <label class="check"><input type="checkbox" id="impTodas" checked> Todas</label>
+      <label class="imp-sec">Sección para todas
+        <select id="impSecTodas"><option value="">Dejar como están</option></select>
+      </label>
+    </div>
+    <div id="impLista" class="imp-lista"></div>
+    <div class="fila imp-pie">
+      <button id="impOtro" class="suave">Agregar otro archivo</button>
+      <span class="esp"></span>
+      <button id="impGuardar" class="principal" disabled>Guardar canciones</button>
+    </div>
+  </dialog>
+
+  <!-- Elegir un acorde (editor visual) -->
+  <dialog id="dlgAcorde" class="dlg-acorde">
+    <h2 id="acordeTit">Acorde</h2>
+    <p id="acordeDonde" class="meta"></p>
+    <div id="acordeOpciones" class="acorde-grid"></div>
+    <div class="con-boton"><input id="acordeOtro" placeholder="Otro (ej. Bb7, F#m, Sol)" autocapitalize="off" spellcheck="false"><button type="button" id="acordeOk" class="principal">Poner</button></div>
+    <div class="fila">
+      <button type="button" id="acordeQuitar" class="peligro">Quitar acorde</button>
+      <span class="esp"></span>
+      <button type="button" data-cerrar class="suave">Cancelar</button>
+    </div>
+  </dialog>
+
+  <!-- Elegir canciones para una cadena -->
+  <dialog id="dlgElegir" class="alto">
+    <div class="elegir-top">
+      <h2>Agregar canciones</h2>
+      <button data-cerrar class="principal">Listo</button>
+    </div>
+    <input id="elegirBuscar" type="search" placeholder="Buscar canción">
+    <div id="elegirChips" class="chips"></div>
+    <div id="elegirLista" class="lista compacta"></div>
+  </dialog>
+
+  <!-- Elegir cadena (desde una canción) -->
+  <dialog id="dlgACadena">
+    <h2>¿A qué cadena?</h2>
+    <div id="aCadenaLista" class="lista compacta"></div>
+    <div class="fila"><button data-cerrar class="suave">Cancelar</button></div>
+  </dialog>
+
+  <!-- Evento -->
+  <dialog id="dlgEvento" class="alto">
+    <form id="formEvento" method="dialog">
+      <h2 id="dlgEventoTit">Nuevo evento</h2>
+      <div class="segm" role="radiogroup" aria-label="Tipo">
+        <label><input type="radio" name="tipo" value="Culto" checked><span>Culto</span></label>
+        <label><input type="radio" name="tipo" value="Ensayo"><span>Ensayo</span></label>
+        <label><input type="radio" name="tipo" value="Especial"><span>Especial</span></label>
+      </div>
+      <label>Nombre <input name="titulo" maxlength="80" placeholder="Ej. Culto dominical" required></label>
+      <div class="col2">
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <label>Hora <input name="hora" type="time"></label>
+      </div>
+      <label>Lugar <input name="lugar" maxlength="80" placeholder="Ej. Templo central"></label>
+      <fieldset id="repetirCampo" class="repetir">
+        <legend>Repetir</legend>
+        <div class="col2">
+          <label>Cada cuánto <select name="repetir">
+            <option value="">No se repite</option>
+            <option value="1s">Cada semana</option>
+            <option value="2s">Cada 2 semanas</option>
+            <option value="mes">Cada mes</option>
+          </select></label>
+          <label id="vecesL" hidden>Cuántas veces <input name="veces" type="number" min="2" max="26" value="8"></label>
+        </div>
+        <label id="mismoEqL" class="check" hidden><input type="checkbox" name="mismoEquipo"> Repetir también el mismo equipo</label>
+        <p id="repetirInfo" class="hint" hidden></p>
+      </fieldset>
+      <p id="serieInfo" class="hint" hidden></p>
+      <label>Cadena <select name="cadenaId"></select></label>
+      <label>Notas <textarea name="notas" rows="2" maxlength="600" placeholder="Ej. Llegar 30 minutos antes para prueba de sonido"></textarea></label>
+      <fieldset class="equipo-sel">
+        <legend>Quién sirve</legend>
+        <div class="sug-fila"><button type="button" id="btnSugerir" class="chico">Sugerir equipo</button><span id="sugInfo" class="meta"></span></div>
+        <div id="eventoEquipo"></div>
+      </fieldset>
+      <div class="fila">
+        <button type="button" id="btnBorrarEvento" class="peligro" hidden>Borrar evento</button>
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Guardar evento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Agregar desde YouTube -->
+  <dialog id="dlgYoutube" class="alto">
+    <form id="formYoutube" method="dialog">
+      <h2>Agregar desde YouTube</h2>
+      <label>Enlace del video <input id="ytUrl" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label>
+      <p id="ytEstado" class="hint" aria-live="polite">Pega el enlace y la app saca el título y el artista. El video queda guardado en la canción para ensayar.</p>
+      <div id="ytFicha" class="yt-ficha" hidden>
+        <img id="ytMini" alt="" width="160" height="90">
+        <div class="yt-datos">
+          <label>Título <input id="ytTitulo" maxlength="80"></label>
+          <label>Artista <input id="ytArtista" maxlength="80"></label>
+        </div>
+      </div>
+      <div id="ytBuscar" class="yt-buscar" hidden>
+        <p class="lbl">Busca la letra con acordes, cópiala y pégala abajo:</p>
+        <div class="fila-izq"><a id="ytLaCuerda" target="_blank" rel="noopener" class="boton chico">LaCuerda</a><a id="ytCifra" target="_blank" rel="noopener" class="boton chico">Cifra Club</a><a id="ytGoogle" target="_blank" rel="noopener" class="boton chico">Google</a></div>
+        <label>Letra con acordes (opcional) <textarea id="ytLetra" rows="7" class="mono" spellcheck="false" placeholder="Pega aquí lo que copiaste de la página. La app quita la publicidad y acomoda los acordes."></textarea></label>
+      </div>
+      <div class="fila">
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" id="ytOk" class="principal" disabled>Crear canción</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Pegar de una página -->
+  <dialog id="dlgPegar" class="alto">
+    <form id="formPegar" method="dialog">
+      <h2>Pegar de una página</h2>
+      <p class="hint">Abre la canción en LaCuerda, Cifra Club u otra página, selecciona todo, cópialo y pégalo aquí. La app quita la publicidad, deja los acordes encima de la letra, marca las partes y saca el título y el tono.</p>
+      <textarea id="pegarTexto" rows="12" class="mono" spellcheck="false" aria-label="Texto copiado de la página" placeholder="Pega aquí…"></textarea>
+      <div class="fila">
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Acomodar y revisar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Canciones que pide la congregación -->
+  <dialog id="dlgPedidas" class="alto">
+    <h2>Canciones pedidas</h2>
+    <div id="pedEnlace" class="ped-enlace"></div>
+    <div id="pedLista" class="ped-lista"></div>
+    <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cerrar</button></div>
+  </dialog>
+
+  <!-- Pregunta para eventos que se repiten -->
+  <dialog id="dlgSerie">
+    <h2 id="serieTit">Este evento se repite</h2>
+    <p id="serieTxt" class="hint"></p>
+    <div class="serie-opc">
+      <button type="button" data-serie="uno">Solo este</button>
+      <button type="button" data-serie="todos" class="principal">Este y los siguientes</button>
+      <button type="button" data-serie="" class="suave">Cancelar</button>
+    </div>
+  </dialog>
+
+  <!-- Perfil -->
+  <dialog id="dlgPerfil">
+    <form id="formPerfil" method="dialog">
+      <h2>Mi perfil</h2>
+      <p id="perfilCorreo" class="meta"></p>
+      <div class="perfil-foto">
+        <span id="perfilFoto" class="av grande"></span>
+        <div class="fila-izq">
+          <button type="button" id="btnFoto">Cambiar foto</button>
+          <button type="button" id="btnQuitarFoto" class="suave">Quitar foto</button>
+          <input type="file" id="archivoFoto" accept="image/*" hidden>
+        </div>
+      </div>
+      <label>Nombre <input name="nombre" maxlength="40" required></label>
+      <div class="cumple-campos"><span class="lbl">Mi cumpleaños (opcional, para que el equipo lo vea)</span>
+        <div class="fila-izq">
+          <select name="cumpleDia" aria-label="Día"><option value="">Día</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select>
+          <select name="cumpleMes" aria-label="Mes"><option value="">Mes</option><option value="1">enero</option><option value="2">febrero</option><option value="3">marzo</option><option value="4">abril</option><option value="5">mayo</option><option value="6">junio</option><option value="7">julio</option><option value="8">agosto</option><option value="9">septiembre</option><option value="10">octubre</option><option value="11">noviembre</option><option value="12">diciembre</option></select>
+        </div>
+      </div>
+      <div><span class="lbl">Qué hago en el ministerio</span><div id="perfilInstr" class="instr-sel"></div></div>
+      <fieldset class="sin-borde">
+        <legend class="lbl">Estilo de la app (solo cambia en tu cuenta)</legend>
+        <div class="estilos" id="estilos">
+          <label class="est"><input type="radio" name="estilo" value="clasico"><span class="mini m-clasico"><i class="h"></i><i class="c1"></i><i class="n"></i></span><b>Clásico</b></label>
+          <label class="est"><input type="radio" name="estilo" value="escenario"><span class="mini m-escenario"><i class="h"></i><i class="c1"></i><i class="n"></i></span><b>Escenario oscuro</b></label>
+          <label class="est"><input type="radio" name="estilo" value="suave"><span class="mini m-suave"><i class="h"></i><i class="c1"></i><i class="n"></i></span><b>Claro y suave</b></label>
+          <label class="est"><input type="radio" name="estilo" value="color"><span class="mini m-color"><i class="h"></i><i class="c1"></i><i class="n"></i></span><b>Encabezado de color</b></label>
+        </div>
+      </fieldset>
+      <label id="lblTema">Claro u oscuro
+        <select name="tema">
+          <option value="auto">Como el teléfono</option>
+          <option value="claro">Clara</option>
+          <option value="oscuro">Oscura</option>
+        </select>
+      </label>
+      <label class="solo-acordes">Cómo ver los acordes
+        <select name="notacion">
+          <option value="auto">Como están escritos</option>
+          <option value="americana">Americana (C, D, E…)</option>
+          <option value="latina">Latina (Do, Re, Mi…)</option>
+        </select>
+      </label>
+      <label class="check" id="lblAvisos"><input type="checkbox" name="avisos"> Avisarme en este teléfono (En vivo y turnos nuevos)</label>
+      <label class="solo-dir">Nombre del ministerio <input name="ministerio" maxlength="60"></label>
+      <div class="solo-dir marca">
+        <span class="lbl">Colores y logo del ministerio</span>
+        <div class="fila-izq">
+          <label class="color-l">Color <input type="color" name="color" value="#1d2b53"></label>
+          <button type="button" id="btnLogo">Subir logo</button>
+          <button type="button" id="btnQuitarLogo" class="suave">Quitar logo</button>
+          <input type="file" id="archivoLogo" accept="image/*" hidden>
+          <img id="vistaLogo" class="vista-logo" alt="" hidden>
+        </div>
+      </div>
+      <button type="button" id="btnClave">Cambiar mi contraseña</button>
+      <button type="button" id="btnGuia" class="link">Ver la guía de uso otra vez</button>
+      <div class="solo-dir respaldo">
+        <span class="lbl">Copia de seguridad</span>
+        <div class="fila-izq">
+          <button type="button" id="btnRespaldo">Descargar copia</button>
+          <button type="button" id="btnRestaurar">Restaurar copia</button>
+          <input type="file" id="archivoRespaldo" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="solo-dir respaldo">
+        <span class="lbl">Administración</span>
+        <div class="fila-izq">
+          <button type="button" id="btnPapelera">Papelera</button>
+          <button type="button" id="btnErrores">Errores de la app</button>
+        </div>
+      </div>
+      <div class="fila">
+        <button type="button" id="btnSalir" class="peligro">Cerrar sesión</button>
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Miembro (director) -->
+  <dialog id="dlgMiembro">
+    <form id="formMiembro" method="dialog">
+      <h2 id="miembroNombre"></h2>
+      <p id="miembroCorreo" class="meta"></p>
+      <label>Permiso
+        <select name="rol">
+          <option value="musico">Músico: ve letras con acordes</option>
+          <option value="corista">Corista: ve solo las letras</option>
+          <option value="director">Administrador: edita canciones, cadenas, agenda y equipo</option>
+          <option value="pendiente">Sin acceso: no puede entrar</option>
+        </select>
+      </label>
+      <div><span class="lbl">Qué hace</span><div id="miembroInstr" class="instr-sel"></div></div>
+      <div class="fila-cuenta">
+        <button type="button" id="btnClaveMiembro" hidden>Nueva contraseña</button>
+        <button type="button" id="btnQuitarMiembro" class="peligro">Quitar del equipo</button>
+      </div>
+      <div class="fila">
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Tono en que canta cada persona -->
+  <dialog id="dlgMiTono">
+    <form id="formMiTono" method="dialog">
+      <h2 id="miTonoTit">Mi tono</h2>
+      <p class="hint">Si eres voz principal, guarda el tono en que cantas esta canción. Cuando dirijas una cadena, la app la pondrá en tu tono.</p>
+      <label>Tono en que la canto <select name="tono" id="miTonoSel"></select></label>
+      <div id="miTonoEquipo" class="mi-tono-eq"></div>
+      <div class="fila">
+        <button type="button" id="miTonoQuitar" class="suave">Quitar mi tono</button>
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Separar un texto que trae varias canciones juntas -->
+  <dialog id="dlgSeparar" class="alto">
+    <form id="formSeparar" method="dialog">
+      <h2>Separar en varias canciones</h2>
+      <p class="hint">Toca el renglón donde <b>empieza</b> cada canción. Ya marqué donde parece que empieza una nueva; tócalo otra vez para quitar la marca.</p>
+      <div id="sepLineas" class="sep-lineas" role="list" aria-label="Renglones de la letra"></div>
+      <h3 class="sep-sub" id="sepCuantas"></h3>
+      <div id="sepResultado" class="sep-resultado"></div>
+      <label id="sepCadenasL" class="check" hidden><input type="checkbox" id="sepCadenas" checked> <span id="sepCadenasTxt"></span></label>
+      <div class="fila">
+        <span class="esp"></span>
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" id="sepOk" class="principal">Separar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Crear usuario (administrador) -->
+  <dialog id="dlgCrearUsuario">
+    <form id="formCrearUsuario" method="dialog">
+      <h2>Crear usuario</h2>
+      <label>Nombre <input name="nombre" maxlength="40" required placeholder="Ej. Ana López"></label>
+      <label>Usuario o correo <input name="usuario" maxlength="60" required autocapitalize="none" spellcheck="false" placeholder="Ej. ana.lopez o ana@gmail.com"></label>
+      <p class="ayuda">Con un correo real la persona puede recuperar su contraseña sola. Con un usuario simple, si la olvida, se la creas de nuevo.</p>
+      <label>Contraseña
+        <span class="con-boton"><input name="clave" minlength="6" required autocomplete="off" spellcheck="false"><button type="button" id="btnGenClave">Generar</button></span>
+      </label>
+      <div class="segm rol3" role="radiogroup" aria-label="Rol">
+        <label><input type="radio" name="rol" value="musico" checked><span>Músico</span></label>
+        <label><input type="radio" name="rol" value="corista"><span>Corista</span></label>
+        <label><input type="radio" name="rol" value="director"><span>Administrador</span></label>
+      </div>
+      <p id="rolAyuda" class="ayuda"></p>
+      <div><span class="lbl">Qué hace</span><div id="crearInstr" class="instr-sel"></div></div>
+      <div class="fila">
+        <button type="button" data-cerrar class="suave">Cancelar</button>
+        <button type="submit" class="principal" id="btnCrearUsuarioOk">Crear usuario</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Datos de acceso recién creados -->
+  <dialog id="dlgCredenciales">
+    <h2 id="credTitulo">Usuario creado</h2>
+    <p class="hint">Envíale estos datos. La contraseña no se vuelve a mostrar.</p>
+    <pre id="credTexto" class="cred"></pre>
+    <div class="fila">
+      <button data-cerrar class="suave">Cerrar</button>
+      <button id="btnCompartirCred" class="principal">Enviar por WhatsApp</button>
+    </div>
+  </dialog>
+
+  <!-- En vivo -->
+  <dialog id="dlgVivo">
+    <div class="vivo-dlg">
+      <h2>Empezar En vivo</h2>
+      <p class="hint">Todo el equipo entra solo con tocar <b>En vivo</b>, sin código. Lo que tú marques (canción y parte) les aparece al momento.</p>
+      <label>Empezar con <select id="vivoCadena"></select></label>
+      <p class="ayuda">Ya en vivo puedes agregar en cualquier momento otras canciones del repertorio.</p>
+      <button id="btnCrearSala" class="principal">Empezar En vivo</button>
+      <button id="btnSoloVer" class="suave" hidden>Solo ver, sin dirigir</button>
+      <button data-cerrar class="suave">Cerrar</button>
+    </div>
+  </dialog>
+
+  <!-- Elegir una canción del repertorio para la sala en vivo -->
+  <dialog id="dlgSalaCancion" class="alto">
+    <div class="elegir-top">
+      <h2 id="salaCancionTit">Tocar otra canción</h2>
+      <button data-cerrar class="suave">Cerrar</button>
+    </div>
+    <input id="salaBuscar" type="search" placeholder="Buscar en todo el repertorio">
+    <div id="salaLista" class="lista compacta"></div>
+  </dialog>
+
+  <!-- Panel del director en vivo -->
+  <div id="dir" hidden></div>
+
+  <!-- Pantalla de quien mira (letra grande) -->
+  <div id="vivo" hidden>
+    <input id="vimagen" type="file" accept="image/*" hidden>
+    <div class="vbar">
+      <span id="vinfo"></span>
+      <span class="vctl">
+        <button id="vhoja">Ver hoja</button>
+        <button id="vtomar" class="tomar" hidden>Pasar yo</button>
+        <button id="vchat" class="btn-chat" aria-label="Abrir el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="chat-n"></b></button>
+        <button class="sw" data-c="#ffffff" style="background:#fff" aria-label="Texto blanco"></button>
+        <button class="sw" data-c="#ffd24a" style="background:#ffd24a" aria-label="Texto amarillo"></button>
+        <button class="sw" data-c="#6ee7a0" style="background:#6ee7a0" aria-label="Texto verde"></button>
+        <button class="sw" data-c="#7fd4ff" style="background:#7fd4ff" aria-label="Texto celeste"></button>
+        <button id="vfondo" aria-label="Cambiar fondo">Fondo</button>
+        <button id="vlogoBtn" aria-pressed="true" hidden>Logo</button>
+        <button id="vcompleta" class="ib" aria-label="Pantalla completa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button id="vmenos" aria-label="Letra más pequeña">A−</button>
+        <button id="vmas" aria-label="Letra más grande">A+</button>
+        <button id="vsalir">Salir</button>
+      </span>
+    </div>
+    <img id="vlogo" class="vlogo" alt="" hidden>
+    <div id="vcuerpo" class="vcuerpo"><div class="vin"><div id="vparte"></div><div id="vtexto"></div><div id="vsig"></div></div></div>
+    <div id="vaviso" role="status"></div>
+  </div>
+
+  <!-- Modo escenario: tocar la cadena canción por canción -->
+  <div id="esc" hidden>
+    <div class="esc-bar">
+      <button id="escSalir" class="ib" aria-label="Salir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="escMas" class="ib" hidden aria-label="Tocar otra canción del repertorio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="escChat" class="btn-chat ib" hidden aria-label="Abrir el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="chat-n"></b></button>
+      <div class="esc-tit"><strong id="escTitulo"></strong><span id="escMeta"></span></div>
+      <div class="transp solo-acordes" role="group" aria-label="Tono">
+        <button data-etr="-1" aria-label="Bajar medio tono">−</button>
+        <span id="escTono" class="tono-act"></span>
+        <button data-etr="1" aria-label="Subir medio tono">+</button>
+      </div>
+    </div>
+    <div id="escSigue" class="esc-sigue" hidden><span id="escSigueT"></span><button id="escTomar" class="tomar chico" hidden>Pasar yo</button></div>
+    <nav id="escChips" class="chips-partes oscuras" aria-label="Partes de la canción"></nav>
+    <div id="escCuerpo" class="esc-cuerpo"><div id="escHoja" class="hoja oscura"></div></div>
+    <div id="escAjustes" class="panel-ajustes" hidden>
+      <div class="pa-fila"><span>Vista</span><span id="escVista" class="pa-grupo" role="group" aria-label="Vista"><button data-vista="completa" aria-pressed="true">Completa</button><button data-vista="bateria" aria-pressed="false">Batería</button></span></div>
+      <div class="pa-fila"><span>Tamaño de letra</span><span class="pa-grupo"><button data-efs="-1" aria-label="Letra más pequeña">A−</button><button data-efs="1" aria-label="Letra más grande">A+</button></span></div>
+      <div class="pa-fila solo-acordes"><span>Capo de la guitarra</span><button id="escCapo" aria-label="Capo de la guitarra">Capo</button></div>
+      <div class="pa-fila" id="filaMetro"><span>Metrónomo</span><button id="escMetro" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3.5 18h-13z"/><path d="M12 17l4.5-9"/><path d="M8 13h8"/></svg><span id="escMetroT">♩</span></button></div>
+      <div class="pa-fila" id="filaPad"><span>Pad de fondo <small class="pa-ayuda">Sonido suave en el tono, para transiciones y oración</small></span><span class="pad-ctl"><button id="escPad" class="pad-btn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg><span id="escPadT">Pad</span></button><input id="escPadVol" type="range" min="0.1" max="1" step="0.05" value="0.6" aria-label="Volumen del pad"></span></div>
+      <div class="pa-fila" id="filaMaterial" hidden><span>Material de ensayo</span><button id="escMaterial">Abrir</button></div>
+      <div class="pa-fila solo-ancho"><span>Dos columnas</span><button id="escCols" aria-pressed="false" class="tog" aria-label="Ver en dos columnas">2 col</button></div>
+    </div>
+    <div class="esc-pie">
+      <button id="escAnt" class="ib" aria-label="Canción anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="escAcordes" class="tog solo-acordes" aria-pressed="true">Acordes</button>
+      <button id="escScroll" aria-pressed="false">Desplazar</button>
+      <button id="escMasAj" class="ib" aria-expanded="false" aria-label="Más ajustes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button id="escSig" class="ib" aria-label="Canción siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Guía de bienvenida -->
+  <dialog id="dlgGuia" class="dlg-guia">
+    <div id="guiaPaso" class="guia-paso"></div>
+    <div class="guia-pie">
+      <span id="guiaPuntos" class="guia-puntos" aria-hidden="true"></span>
+      <button type="button" id="guiaSaltar" class="suave">Saltar</button>
+      <button type="button" id="guiaSig" class="principal">Siguiente</button>
+    </div>
+  </dialog>
+
+  <div id="conexion" class="conexion" role="status" aria-live="polite" hidden></div>
+
+  <!-- Chat flotante: avisos de mensajes nuevos y botón que se puede mover -->
+  <div id="chatFlotan" class="chat-flotan" aria-live="polite"></div>
+  <button id="chatBurbuja" class="chat-burbuja btn-chat" hidden aria-label="Abrir el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="chat-n"></b></button>
+
+  <!-- Chat del En vivo -->
+  <aside id="chat" class="chat" hidden aria-label="Chat del En vivo">
+    <div class="chat-cab"><strong>Chat del En vivo</strong><span class="chat-cab-acc"><button id="chatFlotOn" class="chico" aria-pressed="true">Avisos: sí</button><button id="chatCerrar" class="ib" aria-label="Cerrar el chat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+    <div id="chatLista" class="chat-lista" aria-live="polite"></div>
+    <div class="chat-rapidos" aria-label="Mensajes rápidos">
+      <button type="button" data-rapido="Repitamos el coro">Repitamos el coro</button>
+      <button type="button" data-rapido="Más lento">Más lento</button>
+      <button type="button" data-rapido="Más rápido">Más rápido</button>
+      <button type="button" data-rapido="No tengo sonido en el monitor">Sin monitor</button>
+      <button type="button" data-rapido="Listo ✓">Listo ✓</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <button type="button" id="chatSugerir" title="Sugerir una canción">♪ Sugerir</button>
+      <input id="chatTexto" maxlength="300" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje">
+      <button class="principal" type="submit">Enviar</button>
+    </form>
+  </aside>
+
+  <div id="sinRed" class="sin-red" role="status" hidden>Sin conexión · reconectando… Lo que marques se enviará al volver el internet</div>
+  <dialog id="dlgPapelera" class="alto">
+    <h2>Papelera</h2>
+    <p class="hint">Canciones, cadenas y eventos borrados. Se guardan 30 días.</p>
+    <div id="papLista" class="pap-lista"></div>
+    <div class="fila"><span class="esp"></span><button type="button" data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog id="dlgErrores" class="alto">
+    <h2>Errores de la app</h2>
+    <p class="hint">Lo que falló en el teléfono de alguien del equipo. Sirve para corregirlo.</p>
+    <div id="errLista" class="pap-lista"></div>
+    <div class="fila"><button type="button" id="btnBorrarErrores" class="peligro">Vaciar lista</button><span class="esp"></span><button type="button" data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog id="dlgClave">
+    <form id="formClave">
+      <h2>Cambiar mi contraseña</h2>
+      <label>Contraseña actual <input name="actual" type="password" autocomplete="current-password" required></label>
+      <label>Contraseña nueva <input name="nueva" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repite la nueva <input name="repetir" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p id="claveErr" class="error" role="alert"></p>
+      <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cancelar</button><button type="submit" class="principal">Cambiar contraseña</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgNota">
+    <form id="formNota">
+      <h2>Mi nota</h2>
+      <p id="notaTit" class="meta"></p>
+      <textarea name="texto" rows="5" maxlength="500" placeholder="Aquí entra el bajo después del primer coro"></textarea>
+      <p class="hint">Solo tú ves esta nota. Aparece arriba de la canción en tu hoja y en el escenario.</p>
+      <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cancelar</button><button type="submit" class="principal">Guardar nota</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgDiagrama">
+    <div class="dg-cab"><h2 id="dgTit"></h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p id="dgNotas" class="meta"></p>
+    <div class="dg-fila"><div><span class="lbl">Guitarra</span><div id="dgGuitarra"></div></div><div><span class="lbl">Piano</span><div id="dgPiano"></div></div></div>
+  </dialog>
+  <dialog id="dlgFechas">
+    <h2>Mis fechas no disponibles</h2>
+    <p class="hint">Toca los días en que no puedes servir. El director los verá al armar los turnos. Los días con punto tienen evento.</p>
+    <div id="fechasCal" class="cal"></div>
+    <p id="fechasResumen" class="meta"></p>
+    <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cancelar</button><button type="button" id="btnGuardarFechas" class="principal">Guardar fechas</button></div>
+  </dialog>
+  <dialog id="dlgReportes" class="alto">
+    <div class="dg-cab"><h2>Reportes del ministerio</h2>
+      <select id="repPeriodo" aria-label="Periodo"><option value="anio">Este año</option><option value="3m">Últimos 3 meses</option><option value="todo">Todo</option></select></div>
+    <div id="repCuerpo"></div>
+    <div class="fila"><span class="esp"></span><button type="button" data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog id="dlgMaterial" class="alto">
+    <div class="dg-cab"><h2 id="matTit">Material de ensayo</h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="matReproductor" class="mat-video" hidden></div>
+    <div id="matLista" class="mat-lista"></div>
+  </dialog>
+  <dialog id="dlgInvitados">
+    <h2>Enlace para invitados</h2>
+    <div id="invEstado"></div>
+    <label class="check" id="invAcordesL"><input type="checkbox" id="invAcordes" checked> Incluir acordes (para músicos invitados)</label>
+    <p class="hint">Si cambias la cadena, el enlace se actualiza solo.</p>
+    <div class="fila fila-wrap">
+      <button type="button" id="btnInvQuitar" class="peligro">Quitar enlace</button>
+      <span class="esp"></span>
+      <button type="button" id="btnInvActualizar" class="suave">Actualizar ahora</button>
+      <button type="button" id="btnInvCompartir">Compartir</button>
+      <button type="button" id="btnInvCopiar" class="principal">Copiar enlace</button>
+      <button type="button" id="btnInvCrear" class="principal">Crear enlace</button>
+      <button type="button" data-cerrar class="suave">Cerrar</button>
+    </div>
+  </dialog>
+  <dialog id="dlgCancionero">
+    <h2>Cancionero en PDF</h2>
+    <p class="hint">Un PDF con portada, índice y todas las canciones, listo para imprimir o mandar.</p>
+    <label class="check" id="cancSoloL"><input type="checkbox" id="cancTodas"> Todas las categorías <span id="cancFiltro" class="meta"></span></label>
+    <label class="check solo-acordes"><input type="checkbox" id="cancAcordes" checked> Incluir acordes</label>
+    <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cancelar</button><button type="button" id="btnCancPdf" class="principal">Crear PDF</button></div>
+  </dialog>
+  <dialog id="dlgMensaje">
+    <form id="formMensaje">
+      <h2>Mensaje para el equipo</h2>
+      <textarea name="texto" rows="5" maxlength="600" placeholder="Ensayo el jueves a las 7:00 p. m. Lleguemos 15 minutos antes para orar."></textarea>
+      <p class="hint">Sale en Inicio para todo el equipo. Déjalo vacío y guarda para quitarlo.</p>
+      <div class="fila"><span class="esp"></span><button type="button" data-cerrar class="suave">Cancelar</button><button type="submit" class="principal">Publicar mensaje</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgPendientes" class="alto">
+    <div class="dg-cab"><h2 id="pendTit">Pendientes</h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="pendLista" class="pap-lista"></div>
+  </dialog>
+  <div id="aviso" role="status"></div>
+  <div id="nuevaVersion" class="nueva-version" hidden><span>Hay una versión nueva de la app.</span><button id="btnActualizar" class="principal">Actualizar</button></div>
+  <div id="impresion"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

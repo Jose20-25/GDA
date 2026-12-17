@@ -1,5 +1,4 @@
 node_modules/
-uploads/
-data/
-.env
+www/
+.firebase/
 *.log
