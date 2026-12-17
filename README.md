@@ -38,6 +38,9 @@ Entra a <https://console.firebase.google.com> → proyecto **gda-alabanzas**.
 - **Hoja de canción:** arriba solo tono, Acordes y el botón de ajustes (tamaño de letra, capo, escuchar). Abajo: Ensayar, Tocar en vivo y el menú **⋯** (agregar a cadena, editar, borrar).
 - **Escenario:** abajo solo ◀, Acordes, Desplazar, ajustes y ▶. El botón de ajustes abre tamaño de letra, capo, metrónomo y dos columnas. Al tocar la letra se cierra.
 
+## Novedades v31
+- Arreglado: en computadora, tableta y algunos teléfonos, el perfil (panel del administrador) no abría y el En vivo se trababa después de una actualización. El aparato mezclaba la página guardada de la versión anterior con el código nuevo. Ahora la app lo detecta, borra lo guardado y se recarga sola una vez.
+
 ## Novedades v30
 - Nuevo: el administrador puede cambiar, quitar y agregar los mensajes rápidos del chat del En vivo (Perfil → "Mensajes rápidos del chat del En vivo", uno por renglón, hasta 12). Todo el equipo los ve al momento. Si se deja vacío, vuelven los de siempre.
 

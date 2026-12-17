@@ -22,6 +22,19 @@ import { leerAcorde, svgGuitarra, svgPiano, notasDe, nombreNota } from "./diagra
 import { aInline, aEncima, acordesDelTono, esAcorde, infoPartes, esCabecera } from "./acordes.js";
 import { TONOS, hojaHTML, textoPlano, tonoTranspuesto, semisEntre, notaDeTono, analizar, tieneAcordes, esLineaAcordes, partesDe, claveParte } from "./acordes.js";
 
+// La página (index.html) y este código deben ser de la misma versión. Si el teléfono mezcló una página
+// guardada vieja con el código nuevo, se borra lo guardado y se recarga una vez, para no trabar la app.
+const VERSION_APP = "v31";
+{
+  const vPag = document.querySelector('meta[name="gda-version"]')?.content;
+  if (vPag !== VERSION_APP && sessionStorage.getItem("gda_recargo") !== VERSION_APP) {
+    sessionStorage.setItem("gda_recargo", VERSION_APP);
+    const limpiar = "caches" in window ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))) : Promise.resolve();
+    limpiar.catch(() => {}).finally(() => location.reload());
+    throw new Error("Versión mezclada: recargando");
+  }
+}
+
 // ---------- Firebase ----------
 const app = initializeApp(firebaseConfig);
 let db;
@@ -62,7 +75,6 @@ function aviso(msg, accion) {
 const fallo = (e, msg) => { console.error(e); registrarError(e, msg || "guardar"); aviso(msg || "No se pudo guardar. Revisa tu conexión."); };
 
 // ---------- Registro de errores: lo que falla en el teléfono de alguien le llega al administrador ----------
-const VERSION_APP = "v30";
 const erroresEnviados = new Set();
 function registrarError(e, donde = "") {
   try {
@@ -2674,7 +2686,7 @@ function abrirPerfil() {
   formP.avisos.checked = avisosActivos();
   formP.ministerio.value = ministerio?.nombre || "";
   formP.color.value = ministerio?.color || "#1d2b53";
-  formP.rapidos.value = rapidosDe().join("\n");
+  if (formP.rapidos) formP.rapidos.value = rapidosDe().join("\n");
   logoNuevo = undefined;
   $("vistaLogo").hidden = !ministerio?.logo; if (ministerio?.logo) $("vistaLogo").src = ministerio.logo;
   $("btnClave").hidden = !(auth.currentUser?.providerData || []).some((p) => p.providerId === "password");
@@ -2768,7 +2780,7 @@ formP.addEventListener("submit", async (e) => {
       if (formP.ministerio.value.trim() && formP.ministerio.value.trim() !== ministerio?.nombre) cambios.nombre = formP.ministerio.value.trim();
       if (formP.color.value !== (ministerio?.color || "#1d2b53")) cambios.color = formP.color.value;
       if (logoNuevo !== undefined) cambios.logo = logoNuevo;
-      const rap = [...new Set(formP.rapidos.value.split("\n").map((x) => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+      const rap = !formP.rapidos ? rapidosDe() : [...new Set(formP.rapidos.value.split("\n").map((x) => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
       if (rap.join("\n") !== rapidosDe().join("\n")) cambios.rapidos = rap;
       if (Object.keys(cambios).length) {
         await updateDoc(doc(db, "config", "ministerio"), cambios);
@@ -3022,7 +3034,7 @@ let capo = leer("gda_capo", 0);
 const textoCapo = () => (capo ? `Capo ${capo}` : "Capo");
 function cambiarCapo() { capo = (capo + 1) % 8; guardar("gda_capo", capo); if (!$("esc").hidden) pintarEscena(); if ($("dlgHoja").open) pintarHoja(); aviso(capo ? `Capo en el traste ${capo}: los acordes se ven como los tocas` : "Sin capo"); }
 $("escCapo").addEventListener("click", (e) => { e.stopPropagation(); cambiarCapo(); });
-$("escProy").addEventListener("click", () => { proyector = !proyector; pintarEscena(); });
+$("escProy")?.addEventListener("click", () => { proyector = !proyector; pintarEscena(); });
 $("escMasAj").addEventListener("click", (e) => {
   e.stopPropagation();
   const abrir = $("escAjustes").hidden;
@@ -3081,7 +3093,7 @@ function pintarEscena() {
   $("escHoja").classList.toggle("sin-ac", !escena.acordes || !tieneAcordes(s.letra) || proyector);
   $("esc").classList.toggle("proy", proyector);
   $("esc").classList.toggle("proy-limpio", proyector && !dirigiendo());
-  $("escProy").setAttribute("aria-pressed", proyector);
+  $("escProy")?.setAttribute("aria-pressed", proyector);
   $("filaMaterial").hidden = !enlacesDe(s.c).length;
   const vBat = vistaPorDefecto() === "bateria"; pintarVistaBtn();
   $("escHoja").classList.toggle("bateria", vBat);
@@ -3755,9 +3767,9 @@ document.addEventListener("click", (e) => { if (e.target.closest(".btn-chat")) a
 $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); enviarChat($("chatTexto").value); $("chatTexto").value = ""; });
 const RAPIDOS_BASE = ["Repitamos el coro", "Más lento", "Más rápido", "No tengo sonido en el monitor", "Listo ✓"];
 const rapidosDe = () => (Array.isArray(ministerio?.rapidos) && ministerio.rapidos.length ? ministerio.rapidos : RAPIDOS_BASE);
-function pintarRapidos() { $("chatRapidos").innerHTML = rapidosDe().map((t) => `<button type="button" data-rapido="${esc(t)}">${esc(t)}</button>`).join(""); }
+function pintarRapidos() { if (!$("chatRapidos")) return; $("chatRapidos").innerHTML = rapidosDe().map((t) => `<button type="button" data-rapido="${esc(t)}">${esc(t)}</button>`).join(""); }
 pintarRapidos();
-document.querySelector(".chat-rapidos").addEventListener("click", (e) => { const b = e.target.closest("[data-rapido]"); if (b) enviarChat(b.dataset.rapido); });
+document.querySelector(".chat-rapidos")?.addEventListener("click", (e) => { const b = e.target.closest("[data-rapido]"); if (b) enviarChat(b.dataset.rapido); });
 $("chatSugerir").onclick = () => { modoSalaCancion = "sugerir"; abrirSalaCancion(); };
 $("chatLista").addEventListener("click", (e) => { const b = e.target.closest("[data-sug]"); if (b) { tocarEnSala(b.dataset.sug); enviarChat(`Vamos con ${porId(b.dataset.sug)?.titulo}`); } });
 
