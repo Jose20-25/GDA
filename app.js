@@ -62,7 +62,7 @@ function aviso(msg, accion) {
 const fallo = (e, msg) => { console.error(e); registrarError(e, msg || "guardar"); aviso(msg || "No se pudo guardar. Revisa tu conexión."); };
 
 // ---------- Registro de errores: lo que falla en el teléfono de alguien le llega al administrador ----------
-const VERSION_APP = "v29";
+const VERSION_APP = "v30";
 const erroresEnviados = new Set();
 function registrarError(e, donde = "") {
   try {
@@ -375,6 +375,7 @@ setInterval(revisarRecordatorios, 5 * 60 * 1000);
   if (esDirector()) col("peticiones", (l) => { pedidas = l.sort((a, b) => (b.creado?.seconds || 0) - (a.creado?.seconds || 0)); pintarPedidas(); });
   col("historial", (l) => { historialReciente = l; unirHistorial(); }, query(collection(db, "historial"), where("fecha", ">=", limiteHistorial())));
   col("usuarios", (l) => (miembros = l.filter((m) => m.rol !== "reemplazado").sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"))));
+  subs.push(onSnapshot(doc(db, "config", "ministerio"), (d) => { if (d.exists()) { ministerio = { ...ministerio, ...d.data() }; pintarRapidos(); } }, () => {}));
   subs.push(onSnapshot(doc(db, "notas", user.uid), (d) => { misNotas = (d.exists() && d.data().notas) || {}; if ($("dlgHoja").open) pintarHoja(); if (!$("esc").hidden) pintarEscena(); }, () => {}));
   pintarTodo();
   escucharEnvivo();
@@ -2673,6 +2674,7 @@ function abrirPerfil() {
   formP.avisos.checked = avisosActivos();
   formP.ministerio.value = ministerio?.nombre || "";
   formP.color.value = ministerio?.color || "#1d2b53";
+  formP.rapidos.value = rapidosDe().join("\n");
   logoNuevo = undefined;
   $("vistaLogo").hidden = !ministerio?.logo; if (ministerio?.logo) $("vistaLogo").src = ministerio.logo;
   $("btnClave").hidden = !(auth.currentUser?.providerData || []).some((p) => p.providerId === "password");
@@ -2766,10 +2768,12 @@ formP.addEventListener("submit", async (e) => {
       if (formP.ministerio.value.trim() && formP.ministerio.value.trim() !== ministerio?.nombre) cambios.nombre = formP.ministerio.value.trim();
       if (formP.color.value !== (ministerio?.color || "#1d2b53")) cambios.color = formP.color.value;
       if (logoNuevo !== undefined) cambios.logo = logoNuevo;
+      const rap = [...new Set(formP.rapidos.value.split("\n").map((x) => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+      if (rap.join("\n") !== rapidosDe().join("\n")) cambios.rapidos = rap;
       if (Object.keys(cambios).length) {
         await updateDoc(doc(db, "config", "ministerio"), cambios);
         ministerio = { ...ministerio, ...cambios };
-        pintarMinisterio();
+        pintarMinisterio(); pintarRapidos();
       }
     }
     $("dlgPerfil").close();
@@ -3749,6 +3753,10 @@ function abrirChat() { cerrarFlotantes(); $("chat").hidden = false; pintarChat()
 $("chatCerrar").onclick = () => { $("chat").hidden = true; pintarChat(); };
 document.addEventListener("click", (e) => { if (e.target.closest(".btn-chat")) abrirChat(); });
 $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); enviarChat($("chatTexto").value); $("chatTexto").value = ""; });
+const RAPIDOS_BASE = ["Repitamos el coro", "Más lento", "Más rápido", "No tengo sonido en el monitor", "Listo ✓"];
+const rapidosDe = () => (Array.isArray(ministerio?.rapidos) && ministerio.rapidos.length ? ministerio.rapidos : RAPIDOS_BASE);
+function pintarRapidos() { $("chatRapidos").innerHTML = rapidosDe().map((t) => `<button type="button" data-rapido="${esc(t)}">${esc(t)}</button>`).join(""); }
+pintarRapidos();
 document.querySelector(".chat-rapidos").addEventListener("click", (e) => { const b = e.target.closest("[data-rapido]"); if (b) enviarChat(b.dataset.rapido); });
 $("chatSugerir").onclick = () => { modoSalaCancion = "sugerir"; abrirSalaCancion(); };
 $("chatLista").addEventListener("click", (e) => { const b = e.target.closest("[data-sug]"); if (b) { tocarEnSala(b.dataset.sug); enviarChat(`Vamos con ${porId(b.dataset.sug)?.titulo}`); } });

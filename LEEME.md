@@ -38,6 +38,9 @@ Entra a <https://console.firebase.google.com> → proyecto **gda-alabanzas**.
 - **Hoja de canción:** arriba solo tono, Acordes y el botón de ajustes (tamaño de letra, capo, escuchar). Abajo: Ensayar, Tocar en vivo y el menú **⋯** (agregar a cadena, editar, borrar).
 - **Escenario:** abajo solo ◀, Acordes, Desplazar, ajustes y ▶. El botón de ajustes abre tamaño de letra, capo, metrónomo y dos columnas. Al tocar la letra se cierra.
 
+## Novedades v30
+- Nuevo: el administrador puede cambiar, quitar y agregar los mensajes rápidos del chat del En vivo (Perfil → "Mensajes rápidos del chat del En vivo", uno por renglón, hasta 12). Todo el equipo los ve al momento. Si se deja vacío, vuelven los de siempre.
+
 ## Novedades v29
 - Arreglado: con el modo proyector activado no se podían tocar las partes (Estrofa, Coro…) ni cambiar de canción en el En vivo. Ahora quien dirige siempre ve esos botones, y el proyector empieza apagado cada vez que se abre el En vivo.
 

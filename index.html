@@ -426,6 +426,8 @@
       </label>
       <label class="check" id="lblAvisos"><input type="checkbox" name="avisos"> Avisarme en este teléfono (En vivo y turnos nuevos)</label>
       <label class="solo-dir">Nombre del ministerio <input name="ministerio" maxlength="60"></label>
+      <label class="solo-dir">Mensajes rápidos del chat del En vivo <small class="pa-ayuda">Uno por renglón (hasta 12). Los verá todo el equipo.</small>
+        <textarea name="rapidos" rows="5" maxlength="900"></textarea></label>
       <div class="solo-dir marca">
         <span class="lbl">Colores y logo del ministerio</span>
         <div class="fila-izq">
@@ -665,13 +667,7 @@
   <aside id="chat" class="chat" hidden aria-label="Chat del En vivo">
     <div class="chat-cab"><strong>Chat del En vivo</strong><span class="chat-cab-acc"><button id="chatFlotOn" class="chico" aria-pressed="true">Avisos: sí</button><button id="chatCerrar" class="ib" aria-label="Cerrar el chat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
     <div id="chatLista" class="chat-lista" aria-live="polite"></div>
-    <div class="chat-rapidos" aria-label="Mensajes rápidos">
-      <button type="button" data-rapido="Repitamos el coro">Repitamos el coro</button>
-      <button type="button" data-rapido="Más lento">Más lento</button>
-      <button type="button" data-rapido="Más rápido">Más rápido</button>
-      <button type="button" data-rapido="No tengo sonido en el monitor">Sin monitor</button>
-      <button type="button" data-rapido="Listo ✓">Listo ✓</button>
-    </div>
+    <div class="chat-rapidos" id="chatRapidos" aria-label="Mensajes rápidos"></div>
     <form id="chatForm" class="chat-form">
       <button type="button" id="chatSugerir" title="Sugerir una canción">♪ Sugerir</button>
       <input id="chatTexto" maxlength="300" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje">

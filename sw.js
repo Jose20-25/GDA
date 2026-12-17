@@ -1,7 +1,7 @@
 // Service worker: la app funciona sin internet.
 // Archivos propios: primero la red (siempre la última versión) y, si no hay internet, lo guardado.
 // Librerías externas (Firebase, jsPDF): primero lo guardado, porque no cambian.
-const CACHE = "gda-alabanza-v29";
+const CACHE = "gda-alabanza-v30";
 const ARCHIVOS = ["./", "index.html", "style.css", "fuentes/fraunces.woff2", "app.js", "acordes.js", "importar.js", "notificaciones.js", "respaldo.js", "util.js", "pdf.js", "metronomo.js", "diagramas.js", "pad.js", "firebase-config.js", "manifest.json", "icon-192.png", "icon-512.png"];
 const EXTERNOS = ["www.gstatic.com", "cdnjs.cloudflare.com"];
 
